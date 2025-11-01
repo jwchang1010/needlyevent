@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>니들의 러브스토리가 궁금해 💭💌</title>
+  <style>
+    :root{--bg:#ffffff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--brand:#111111;--chip:#f3f4f6;--chip-text:#374151;--accent:#111111;--hover:#1111110d;--danger:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--text);background:var(--bg)}
+    .wrap{max-width:1000px;margin:40px auto;padding:0 16px}
+    .title{font-weight:800;letter-spacing:.01em;text-align:center;font-size:28px}
+    .title::after{content:"";display:block;width:42px;height:2px;background:var(--brand);margin:12px auto 0;opacity:.22}
+    .toolbar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:24px 0}
+    .search{flex:1;display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+    .search input{flex:1;border:0;outline:0;font-size:14px}
+    .btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer}
+    .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .btn.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+    .btn:hover{background:var(--hover)}
+    .table{width:100%;border-collapse:collapse;border-top:1px solid var(--text)}
+    .table th,.table td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+    .table th{font-size:12px;font-weight:700;color:#6b7280;text-align:left}
+    .table th:nth-child(1),.table td:nth-child(1){width:80px;text-align:center}
+    .table th:nth-child(3),.table td:nth-child(3){width:120px;text-align:center}
+    .table th:nth-child(4),.table td:nth-child(4){width:170px}
+    .title-cell{display:flex;align-items:center;gap:8px}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:var(--chip);color:var(--chip-text);border-radius:999px;font-size:12px}
+    .lock{font-size:14px;opacity:.7}
+    .pagination{display:flex;justify-content:center;gap:4px;padding:18px 0}
+    .page-btn{min-width:34px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+    .page-btn[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .page-btn:hover{background:var(--hover)}
+    .mobile-list{display:none}
+    .card{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr;gap:6px;background:#fff}
+    .card+.card{margin-top:10px}
+    .meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+    .meta .dot{width:3px;height:3px;background:var(--muted);border-radius:50%}
+    .card .subject{font-weight:600;line-height:1.4}
+    .card .preview{color:var(--muted);font-size:13px}
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4);padding:16px}
+    .modal.open{display:flex}
+    .dialog{background:#fff;border-radius:16px;border:1px solid var(--line);width:min(720px,100%);max-height:90vh;overflow:auto}
+    .dialog header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);font-weight:700}
+    .dialog .content{padding:18px}
+    .dialog .actions{display:flex;gap:8px;justify-content:flex-end;padding:16px 18px;border-top:1px solid var(--line)}
+    .field{display:grid;gap:6px;margin-bottom:14px}
+    .field label{font-size:13px;color:#374151}
+    .field input[type="text"],.field input[type="tel"],.field input[type="email"],.field input[type="password"],.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+    .hint{color:var(--muted);font-size:12px}
+    .radio-row{display:flex;gap:12px;align-items:center}
+    .danger{color:var(--danger)}
+    @media(max-width:768px){.toolbar{flex-direction:column;align-items:stretch;gap:10px}.table{display:none}.mobile-list{display:block}.wrap{margin:20px auto}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="title">니들의 러브스토리가 궁금해 💭💌</h1>
+    <div class="toolbar">
+      <div class="search"><input id="searchInput" type="search" placeholder="검색 (제목/내용)" /></div>
+      <button class="btn primary" id="newBtn">사연 쓰기</button>
+    </div>
+    <table class="table" aria-label="사연 목록 (데스크톱)">
+      <thead><tr><th scope="col">번호</th><th scope="col">제목</th><th scope="col">공개범위</th><th scope="col">작성일</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="mobile-list" id="mobileList" aria-label="사연 목록 (모바일)"></div>
+    <nav class="pagination" aria-label="페이지네이션" id="pager"></nav>
+  </div>
+
+  <div class="modal" id="writeModal" role="dialog" aria-modal="true" aria-labelledby="writeTitle">
+    <div class="dialog">
+      <header><div id="writeTitle">사연 작성하기</div><button class="btn" data-close>닫기</button></header>
+      <div class="content">
+        <form id="writeForm">
+          <div class="field"><label>제목 <span class="danger">*</span></label><input type="text" name="title" required maxlength="80" placeholder="제목을 입력하세요" /></div>
+          <div class="field"><label>내용 <span class="danger">*</span></label><textarea name="body" rows="8" required placeholder="당신의 러브스토리를 자유롭게 적어주세요"></textarea></div>
+          <div class="field"><label>연락처 (전화번호/인스타 아이디/이메일 중 하나) <span class="danger">*</span></label><input type="text" name="contact" required placeholder="010-0000-0000 또는 @insta 또는 email@example.com" /><div class="hint">추후에 상품전달을 위한 것으로 공개되지 않습니다</div></div>
+          <div class="field"><label class="checkbox"><input type="checkbox" id="consent" required /> 개인정보 수집·이용에 동의합니다 (상품 전달 목적)</label><div class="hint">수집 항목: 연락처(전화번호/인스타ID/이메일 중 1개) · 이용 목적: 이벤트/상품 전달 및 안내 · 보관 기간: 전달 완료 후 30일 이내 파기 · 동의 거부 시 상품 전달이 제한됩니다.</div></div>
+          <div class="field"><label>공개 설정</label><div class="radio-row"><label><input type="radio" name="visibility" value="public" checked /> 공개</label><label><input type="radio" name="visibility" value="private" /> 비공개 (제목만 보여요)</label></div></div>
+        </form>
+      </div>
+      <div class="actions"><button class="btn" data-close>취소</button><button class="btn primary" id="submitStory">등록</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="readModal" role="dialog" aria-modal="true" aria-labelledby="readTitle">
+    <div class="dialog">
+      <header><div id="readTitle">사연 보기 <span id="adminBadge" class="badge" style="display:none; margin-left:8px;">관리자 모드</span></div><button class="btn" data-close>닫기</button></header>
+      <div class="content" id="readContent"></div>
+      <div class="actions">
+        <button class="btn" id="adminBtn">관리자 모드</button>
+        <button class="btn danger" id="deleteBtn" style="display:none">삭제</button>
+        <button class="btn" id="exitAdminBtn" style="display:none">관리자 모드 종료</button>
+        <button class="btn" data-close>닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <div class="dialog">
+      <header><div id="pwTitle">비밀번호 입력</div><button class="btn" data-close>닫기</button></header>
+      <div class="content"><div class="field"><label>비밀번호</label><input type="password" id="pwInput" placeholder="비밀번호를 입력하세요" autocomplete="current-password" /><div id="pwError" class="hint danger" style="display:none">비밀번호가 올바르지 않습니다.</div></div></div>
+      <div class="actions"><button class="btn" data-close>취소</button><button class="btn primary" id="pwSubmit">확인</button></div>
+    </div>
+  </div>
+
+  <script>
+    const PASSWORD='needlyteam1!';
+    const STORAGE_KEY='nlove_stories_v1';
+    const load=()=>JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+    const save=(rows)=>localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));
+    if(!localStorage.getItem(STORAGE_KEY)){
+      save([
+        {id:1,title:'첫 연애, 장거리의 끝',body:'부산-서울 장거리 2년... 서로의 삶을 존중하는 법을 배웠던 이야기.',contact:'@seoul_busan',visibility:'public',createdAt:Date.now()-86400000*5},
+        {id:2,title:'사내연애는 비밀이었어요',body:'퇴근 후 회사 근처 편의점이 우리의 데이트 코스였죠. 결말은... 😊',contact:'email@example.com',visibility:'public',createdAt:Date.now()-86400000*3},
+        {id:3,title:'이건 나만 알고 싶어',body:'(비공개 내용 샘플) 파도 소리와 함께 고백을 들었어. 그 밤의 온도까지 기억나.',contact:'010-0000-0000',visibility:'private',createdAt:Date.now()-86400000*2}
+      ]);
+    }
+    let stories=load();
+    let unlocked=new Set();
+    let isAdmin=false;
+    let currentPage=1;let pageSize=window.matchMedia('(max-width:768px)').matches?8:12;
+    let filtered=stories;let currentOpenId=null;
+    const tbody=document.getElementById('tbody');
+    const mobileList=document.getElementById('mobileList');
+    const pager=document.getElementById('pager');
+    const searchInput=document.getElementById('searchInput');
+    const writeModal=document.getElementById('writeModal');
+    const submitStoryBtn=document.getElementById('submitStory');
+    const readModal=document.getElementById('readModal');
+    const readContent=document.getElementById('readContent');
+    const deleteBtn=document.getElementById('deleteBtn');
+    const adminBtn=document.getElementById('adminBtn');
+    const exitAdminBtn=document.getElementById('exitAdminBtn');
+    const adminBadge=document.getElementById('adminBadge');
+    const pwModal=document.getElementById('pwModal');
+    const pwInput=document.getElementById('pwInput');
+    const pwError=document.getElementById('pwError');
+    const pwSubmit=document.getElementById('pwSubmit');
+    const open=(el)=>el.classList.add('open');
+    const close=(el)=>el.classList.remove('open');
+    document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>[writeModal,readModal,pwModal].forEach(close)));
+    const fmtDate=(ts)=>{const d=new Date(ts);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+    const escapeHtml=(s)=>(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;','\'':'&#39;'}[ch]));
+    function setPageSizeByViewport(){pageSize=window.matchMedia('(max-width:768px)').matches?8:12;render()}
+    window.addEventListener('resize',()=>{clearTimeout(window.__rsz);window.__rsz=setTimeout(setPageSizeByViewport,150)});
+    function render(){stories=load();filtered=applySearch(stories,searchInput.value);const start=(currentPage-1)*pageSize;const slice=filtered.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(start,start+pageSize);tbody.innerHTML=slice.map(formatRow).join('');mobileList.innerHTML=slice.map(formatCard).join('');renderPager()}
+    function formatRow(item){const isPrivate=item.visibility==='private';return `<tr data-id="${item.id}" class="row"><td style="text-align:center">${item.id}</td><td><div class="title-cell">${isPrivate?'<span class="badge">비공개</span>':'<span class="badge">공개</span>'}<a href="#" data-view class="link">${escapeHtml(item.title)}${isPrivate?' <span class="lock">🔒</span>':''}</a></div></td><td style="text-align:center">${isPrivate?'비공개':'공개'}</td><td>${fmtDate(item.createdAt)}</td></tr>`}
+    function formatCard(item){const isPrivate=item.visibility==='private';return `<article class="card" data-id="${item.id}"><div class="meta"><span>No.${item.id}</span><span class="dot"></span><span>${fmtDate(item.createdAt).slice(0,10)}</span></div><div class="subject"><a href="#" data-view>${escapeHtml(item.title)}${isPrivate?' <span class="lock">🔒</span>':''}</a></div>${isPrivate?'':`<div class="preview">${escapeHtml(item.body).slice(0,90)}${item.body.length>90?'…':''}</div>`}<div class="meta">${isPrivate?'<span class="badge">비공개</span>':'<span class="badge">공개</span>'}</div></article>`}
+    function renderPager(){const pages=Math.max(1,Math.ceil(filtered.length/pageSize));currentPage=Math.min(currentPage,pages);const maxButtons=10;let start=Math.floor((currentPage-1)/maxButtons)*maxButtons+1;let end=Math.min(start+maxButtons-1,pages);const btn=(label,page,disabled=false,current=false)=>`<button class="page-btn" ${disabled?'disabled':''} ${current?'aria-current="page"':''} data-page="${page}">${label}</button>`;let html='';html+=btn('‹',Math.max(1,currentPage-1),currentPage===1);for(let p=start;p<=end;p++)html+=btn(p,p,false,p===currentPage);html+=btn('›',Math.min(pages,currentPage+1),currentPage===pages);pager.innerHTML=html}
+    pager.addEventListener('click',e=>{if(e.target.matches('.page-btn')){const p=Number(e.target.getAttribute('data-page'));if(!Number.isNaN(p)){currentPage=p;render()}}});
+    function applySearch(arr,q){q=(q||'').trim().toLowerCase();if(!q)return arr;return arr.filter(x=>x.title.toLowerCase().includes(q)||x.body.toLowerCase().includes(q))}
+    searchInput.addEventListener('input',()=>{currentPage=1;render()});
+    function openPassword(onSuccess){pwError.style.display='none';pwInput.value='';open(pwModal);function handler(){if(pwInput.value===PASSWORD){close(pwModal);try{onSuccess&&onSuccess()}catch(e){}}else{pwError.style.display='block';pwInput.focus()}}pwSubmit.addEventListener('click',handler,{once:true});pwInput.addEventListener('keydown',function onKey(ev){if(ev.key==='Enter'){ev.preventDefault();handler();pwInput.removeEventListener('keydown',onKey)}})}
+    function updateAdminUI(){adminBadge.style.display=isAdmin?'inline-flex':'none';deleteBtn.style.display=isAdmin?'inline-block':'none';exitAdminBtn.style.display=isAdmin?'inline-block':'none';adminBtn.style.display=isAdmin?'none':'inline-block'}
+    function openRead(item){currentOpenId=item.id;const contactHtml=isAdmin?`<div class="hint" style="margin-top:8px">연락처: ${escapeHtml(item.contact)}</div>`:`<div class="hint" style="margin-top:16px">연락처는 보안상 비공개입니다.</div>`;readContent.innerHTML=`<h3 style=\"margin:0 0 6px 0\">${escapeHtml(item.title)} ${item.visibility==='private'?' <span class=\"badge\">비공개</span>':''}</h3><div class=\"hint\" style=\"margin-bottom:12px\">작성일 ${fmtDate(item.createdAt)}</div><div style=\"white-space:pre-wrap;line-height:1.6\">${escapeHtml(item.body)}</div>${contactHtml}`;open(readModal);updateAdminUI()}
+    deleteBtn.addEventListener('click',()=>{if(!isAdmin||currentOpenId==null)return;const rest=load().filter(s=>s.id!==currentOpenId);save(rest);close(readModal);currentOpenId=null;render();alert('삭제되었습니다.')});
+    adminBtn.addEventListener('click',()=>{openPassword(()=>{isAdmin=true;const item=stories.find(s=>s.id===currentOpenId);if(item)openRead(item)})});
+    exitAdminBtn.addEventListener('click',()=>{isAdmin=false;const item=stories.find(s=>s.id===currentOpenId);if(item)openRead(item)});
+    function openPrivate(id){openPassword(()=>{unlocked.add(id);const item=stories.find(s=>s.id===id);if(item)openRead(item)})}
+    function delegate(container){container.addEventListener('click',e=>{if(e.target.matches('[data-view]')){e.preventDefault();const root=e.target.closest('[data-id]');const id=Number(root.getAttribute('data-id'));const item=stories.find(s=>s.id===id);if(!item)return;if(item.visibility==='private'&&!unlocked.has(id))openPrivate(id);else openRead(item)}})}
+    delegate(tbody);delegate(mobileList);
+    document.getElementById('newBtn').addEventListener('click',()=>{open(writeModal)});
+    submitStoryBtn.addEventListener('click',()=>{const form=document.getElementById('writeForm');if(!form.reportValidity())return;const consent=document.getElementById('consent');if(!consent||!consent.checked){alert('개인정보 수집·이용에 동의가 필요합니다.');return}const fd=new FormData(form);const title=fd.get('title').toString().trim();const body=fd.get('body').toString().trim();const contact=fd.get('contact').toString().trim();const visibility=fd.get('visibility');const nextId=(load().reduce((m,s)=>Math.max(m,s.id),0)||0)+1;const row={id:nextId,title,body,contact,visibility,createdAt:Date.now()};const all=[row,...load()];save(all);close(writeModal);form.reset();currentPage=1;render();alert('등록되었습니다!')});
+    render();
+  </script>
+</body>
+</html>
